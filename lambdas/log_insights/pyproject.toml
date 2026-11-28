@@ -1,0 +1,24 @@
+[project]
+# The distribution name normalises to the package directory (log_insights/).
+# package-python-function takes the package name for its nested-zip loader
+# from the distribution name. If the two ever differ, the >250 MiB fallback
+# ships a loader that the handler never imports.
+name = "log-insights"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "common",
+    "pydantic>=2.14.4",
+]
+
+[tool.uv.sources]
+common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# module-name is derived from the project name. Only the flat layout needs
+# spelling out, since uv defaults to src/.
+module-root = ""

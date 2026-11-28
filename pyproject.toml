@@ -1,0 +1,16 @@
+# A virtual workspace root: no [project] table, so the root is not a package
+# and nothing at the root is built or deployed. Each Lambda and the shared lib
+# is a member with its own pyproject.toml. All of them share one uv.lock.
+[tool.uv.workspace]
+members = ["libs/*", "lambdas/*"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+# importlib mode lets test files in different members share a name
+# (both Lambdas have tests/test_main.py).
+addopts = "--import-mode=importlib"
+testpaths = ["libs", "lambdas"]

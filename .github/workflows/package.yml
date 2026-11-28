@@ -1,0 +1,39 @@
+name: Package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - run: uv run --all-packages pytest
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lambda: [lambda_insights, log_insights]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dhrimov/package-python-lambda-gha@v1
+        with:
+          input-path: lambdas/${{ matrix.lambda }}
+          output-path: dist
+          python-version: "3.13"
+          platform: aarch64-manylinux2014
+          upload-artifact: "true"
